@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>스마트 스터디 메이트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* PC에서는 스마트폰 프레임, 모바일에서는 전체 화면 */
+        .app-shell {
+            max-width: 28rem; /* max-w-md */
+            min-height: 100vh;
+            margin: 0 auto;
+            background-color: #f8fafc;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+        }
+        @media (min-width: 640px) {
+            body {
+                padding: 1.5rem 0;
+            }
+            .app-shell {
+                min-height: calc(100vh - 3rem);
+                max-height: 880px;
+                border-radius: 2rem;
+                overflow: hidden;
+                border: 8px solid #1e293b;
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <div class="app-shell">
+        
+        <!-- 1. 상단 헤더 -->
+        <header class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 pt-6 pb-5 shadow-md shrink-0 z-10">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h1 class="text-xl font-black tracking-tight flex items-center gap-2">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-blue-200"></i>
+                        스마트 스터디 메이트
+                    </h1>
+                    <p id="header-today-date" class="text-blue-100 text-xs font-medium mt-1 tabular-nums">2026년 12월 24일 목요일 14:56</p>
+                </div>
+                <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 mt-1">
+                    <i data-lucide="user-round" class="w-5 h-5 text-white"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 스크롤 영역 -->
+        <main class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+            <!-- 2. 상단/중앙 기능 요약 표 (Table) -->
+            <section class="px-4 pt-4 pb-3 bg-white border-b border-slate-200">
+                <div class="flex items-center justify-between mb-2 px-0.5">
+                    <h2 class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="layout-list" class="w-3.5 h-3.5 text-indigo-500"></i>
+                        핵심 기능 한눈에 보기
+                    </h2>
+                    <span class="text-[11px] font-semibold text-indigo-600">행을 터치해 이동</span>
+                </div>
+                
+                <div class="overflow-hidden rounded-2xl border border-slate-200 shadow-xs">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100/90 text-slate-600 border-b border-slate-200">
+                                <th class="py-2.5 px-3 font-bold">기능명</th>
+                                <th class="py-2.5 px-2 font-bold">핵심 설명</th>
+                                <th class="py-2.5 px-3 font-bold text-right">현재 상태</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <!-- 1행: 스터디 플래너 -->
+                            <tr onclick="switchTab('planner')" id="row-planner" class="cursor-pointer transition-colors bg-indigo-50/80 hover:bg-indigo-50 active:scale-[0.99]">
+                                <td class="py-3 px-3 font-bold text-indigo-700 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i>
+                                        스터디 플래너
+                                    </span>
+                                </td>
+                                <td class="py-3 px-2 text-slate-600 leading-tight">날짜별 공부 계획 및 할 일 관리</td>
+                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                    <span id="table-status-planner" class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
+                                        0 / 0 완료
+                                    </span>
+                                </td>
+                            </tr>
+                            <!-- 2행: 공부 타이머 -->
+                            <tr onclick="switchTab('timer')" id="row-timer" class="cursor-pointer transition-colors hover:bg-indigo-50/50 active:scale-[0.99]">
+                                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <i data-lucide="timer" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        공부 타이머
+                                    </span>
+                                </td>
+                                <td class="py-3 px-2 text-slate-600 leading-tight">과목별 집중 시간 측정 및 기록</td>
+                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                    <span id="table-status-timer" class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 tabular-nums">
+                                        00:00:00
+                                    </span>
+                                </td>
+                            </tr>
+                            <!-- 3행: 문제 촬영·풀이 -->
+                            <tr onclick="switchTab('ai')" id="row-ai" class="cursor-pointer transition-colors hover:bg-indigo-50/50 active:scale-[0.99]">
+                                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <i data-lucide="scan-search" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        문제 촬영·풀이
+                                    </span>
+                                </td>
+                                <td class="py-3 px-2 text-slate-600 leading-tight">문제 사진 업로드 시 풀이와 정답 설명</td>
+                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                    <span id="table-status-ai" class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">
+                                        업로드 가능
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 3. 동적 기능 설명 텍스트 배너 -->
+            <section class="px-4 pt-3.5">
+                <div id="feature-banner" class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5 flex items-start gap-3 transition-all">
+                    <div id="banner-icon-box" class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-xs leading-relaxed">
+                        <h3 id="banner-title" class="font-bold text-blue-900 mb-0.5">스터디 플래너 안내</h3>
+                        <p id="banner-desc" class="text-blue-800/90">날짜를 선택해 오늘의 공부 계획을 세우고, 완료한 항목을 체크하세요. 모든 내용은 브라우저에 자동 저장됩니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 기능별 상세 화면 컨테이너 -->
+            <div class="p-4 space-y-4">
+
+                <!-- [기능 1: 스터디 플래너] -->
+                <section id="view-planner" class="fade-in space-y-4">
+                    <!-- 날짜 선택 바 (< 오늘 > + date input) -->
+                    <div class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-xs flex items-center gap-1.5">
+                        <button onclick="shiftDate(-1)" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold active:scale-95 transition flex items-center justify-center" aria-label="이전 날짜">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <input type="date" id="planner-date" onchange="renderPlanner()" class="flex-1 py-2.5 px-2 text-center font-bold text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="goToday()" class="py-3 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold active:scale-95 transition whitespace-nowrap">
+                            오늘
+                        </button>
+                        <button onclick="shiftDate(1)" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold active:scale-95 transition flex items-center justify-center" aria-label="다음 날짜">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- + 일정 추가 버튼 -->
+                    <button onclick="openAddModal()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2 text-sm">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>일정 추가 +</span>
+                    </button>
+
+                    <!-- 오늘의 목표 공부 시간 카드 -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="target" class="w-4 h-4 text-indigo-500"></i>
+                                오늘의 목표 공부 시간
+                            </h3>
+                            <span id="goal-percent-badge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+                                0% 달성
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                                <input type="number" id="goal-hours" min="0" max="24" placeholder="0" class="w-full bg-transparent text-center font-bold text-sm text-slate-800 focus:outline-none">
+                                <span class="text-xs font-bold text-slate-500 shrink-0">시간</span>
+                            </div>
+                            <div class="flex-1 flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                                <input type="number" id="goal-minutes" min="0" max="59" placeholder="0" class="w-full bg-transparent text-center font-bold text-sm text-slate-800 focus:outline-none">
+                                <span class="text-xs font-bold text-slate-500 shrink-0">분</span>
+                            </div>
+                            <button onclick="saveDailyGoal()" class="py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs active:scale-95 transition whitespace-nowrap">
+                                목표 저장
+                            </button>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium tabular-nums">
+                                <span id="goal-recorded-text">기록: 0분</span>
+                                <span id="goal-target-text">목표: 미설정</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 진행률 바 및 할 일 목록 -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold text-slate-600">학습 일정 목록</span>
+                            <span id="planner-rate" class="text-xs font-extrabold text-indigo-600">0% 달성</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="planner-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <ul id="todo-list" class="space-y-2.5 pt-1">
+                            <!-- JS 렌더링 -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- [기능 2: 공부 타이머] -->
+                <section id="view-timer" class="fade-in hidden space-y-4">
+                    <!-- 과목 선택 칩 버튼 -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">측정할 과목 선택</span>
+                            <span id="selected-subject-label" class="text-xs font-black text-indigo-600">수학 선택됨</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="subject-chips">
+                            <button onclick="selectTimerSubject('국어')" data-subj="국어" class="chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 active:scale-95 transition">국어</button>
+                            <button onclick="selectTimerSubject('영어')" data-subj="영어" class="chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 active:scale-95 transition">영어</button>
+                            <button onclick="selectTimerSubject('수학')" data-subj="수학" class="chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 active:scale-95 transition">수학</button>
+                            <button onclick="selectTimerSubject('과학')" data-subj="과학" class="chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 active:scale-95 transition">과학</button>
+                            <button onclick="selectTimerSubject('사회')" data-subj="사회" class="chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 active:scale-95 transition">사회</button>
+                        </div>
+                    </div>
+
+                    <!-- 디지털 타이머 디스플레이 & 버튼 -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs text-center space-y-4">
+                        <div class="bg-slate-900 rounded-2xl py-6 px-4 border-4 border-slate-800 shadow-inner">
+                            <div id="timer-display" class="text-5xl font-black text-white tracking-wider tabular-nums">
+                                00:00:00
+                            </div>
+                            <p id="timer-state-text" class="text-xs font-semibold text-slate-400 mt-2">
+                                시작 버튼을 눌러 집중을 시작하세요
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="btn-timer-start" onclick="toggleTimer()" class="py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span>시작</span>
+                            </button>
+                            <button onclick="resetTimer()" class="py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200 active:scale-95 transition flex items-center justify-center gap-2">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>초기화</span>
+                            </button>
+                        </div>
+
+                        <button onclick="saveStudyRecord()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm active:scale-95 transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>공부 기록 저장</span>
+                        </button>
+                    </div>
+
+                    <!-- 주간 공부 시간 히스토그램 -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-500"></i>
+                                주간 공부 시간 히스토그램
+                            </h3>
+                            <span id="weekly-total-badge" class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full tabular-nums">
+                                7일 총 0분
+                            </span>
+                        </div>
+                        <div id="weekly-histogram" class="flex items-end justify-between gap-2 h-36 pt-6 pb-1 px-1 border-b border-slate-100">
+                            <!-- JS로 최근 7일 막대 렌더링 -->
+                        </div>
+                    </div>
+
+                    <!-- 오늘의 과목별 공부 기록 리스트 -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="history" class="w-4 h-4 text-indigo-500"></i>
+                                오늘의 과목별 공부 기록
+                            </h3>
+                            <span id="timer-total-badge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full tabular-nums">
+                                누적 00:00:00
+                            </span>
+                        </div>
+                        <ul id="study-log-list" class="space-y-2">
+                            <!-- JS 렌더링 -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- [기능 3: 문제 촬영/업로드 풀이] -->
+                <section id="view-ai" class="fade-in hidden space-y-4">
+                    <!-- 파일 업로드 Input (모바일 카메라 바로 실행 가능) -->
+                    <input type="file" id="problem-file-input" accept="image/*" capture="environment" class="hidden" onchange="onProblemFileChange(event)">
+
+                    <!-- 큰 촬영 및 업로드 버튼 -->
+                    <button onclick="document.getElementById('problem-file-input').click()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2.5 text-base">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                        <span>문제 촬영 및 업로드</span>
+                    </button>
+
+                    <!-- 업로드 안내 가이드 카드 -->
+                    <div id="ai-guide-box" class="bg-white rounded-2xl p-6 border border-dashed border-slate-300 text-center space-y-2.5">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="image-plus" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">풀고 싶은 문제 사진을 올려주세요</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            위 버튼을 눌러 카메라로 직접 촬영하거나<br>갤러리에서 문제 이미지를 선택하면 풀이를 볼 수 있습니다.
+                        </p>
+                    </div>
+
+                    <!-- 이미지 미리보기 박스 -->
+                    <div id="ai-preview-box" class="hidden bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-4 h-4 text-indigo-500"></i>
+                                업로드된 문제 사진
+                            </span>
+                            <button onclick="clearAI()" class="text-xs font-bold text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50 active:scale-95 transition">
+                                지우기
+                            </button>
+                        </div>
+                        <div class="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center min-h-[140px]">
+                            <img id="ai-preview-img" src="" alt="문제 미리보기" class="w-full h-auto max-h-60 object-contain">
+                        </div>
+                        <button onclick="analyzeProblem()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>AI 풀이 및 정답 보기</span>
+                        </button>
+                    </div>
+
+                    <!-- 로딩 애니메이션 -->
+                    <div id="ai-loading-box" class="hidden bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-3 shadow-xs">
+                        <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+                        <p class="text-sm font-bold text-slate-700">AI가 문제를 분석하고 있습니다...</p>
+                        <p class="text-xs text-slate-400">핵심 개념과 단계별 풀이를 정리 중입니다</p>
+                    </div>
+
+                    <!-- AI 풀이 및 정답 카드 -->
+                    <div id="ai-result-box" class="hidden bg-white rounded-2xl border-2 border-indigo-500 shadow-md overflow-hidden fade-in">
+                        <div class="bg-indigo-600 px-4 py-3 flex items-center justify-between text-white">
+                            <span class="font-bold text-sm flex items-center gap-2">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                                AI 풀이 및 정답
+                            </span>
+                            <span id="ai-result-badge" class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">분석 완료</span>
+                        </div>
+                        <div class="p-4 space-y-3.5">
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-3">
+                                <span class="bg-blue-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shrink-0">정답</span>
+                                <span id="ai-answer" class="text-sm font-black text-blue-900">x = 2 또는 x = 3</span>
+                            </div>
+                            <div class="space-y-2">
+                                <h4 class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                                    <i data-lucide="list-ordered" class="w-4 h-4 text-indigo-500"></i>
+                                    단계별 풀이 설명
+                                </h4>
+                                <div id="ai-steps" class="space-y-2 text-xs text-slate-700 leading-relaxed">
+                                    <!-- JS 동적 삽입 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- 4. 하단 고정 네비게이션 바 -->
+        <nav class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-3 gap-1.5 shrink-0 absolute bottom-0 left-0 right-0 z-20">
+            <button onclick="switchTab('planner')" id="nav-planner" class="py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-indigo-600 bg-indigo-50 font-bold active:scale-95 transition">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                <span class="text-[11px]">스터디 플래너</span>
+            </button>
+            <button onclick="switchTab('timer')" id="nav-timer" class="py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:bg-slate-50 font-medium active:scale-95 transition">
+                <i data-lucide="timer" class="w-5 h-5"></i>
+                <span class="text-[11px]">타이머</span>
+            </button>
+            <button onclick="switchTab('ai')" id="nav-ai" class="py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:bg-slate-50 font-medium active:scale-95 transition">
+                <i data-lucide="scan-search" class="w-5 h-5"></i>
+                <span class="text-[11px]">문제 풀이</span>
+            </button>
+        </nav>
+
+        <!-- 일정 추가 모달 -->
+        <div id="add-todo-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 fade-in">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
+                        <i data-lucide="square-pen" class="w-5 h-5 text-indigo-600"></i>
+                        새 학습 일정 추가
+                    </h3>
+                    <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 active:scale-95">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">과목</label>
+                        <select id="modal-subject" class="w-full py-3 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="국어">국어</option>
+                            <option value="영어">영어</option>
+                            <option value="수학" selected>수학</option>
+                            <option value="과학">과학</option>
+                            <option value="사회">사회</option>
+                            <option value="기타">기타</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">할 일 내용</label>
+                        <input type="text" id="modal-todo-text" placeholder="예: 파이썬 조건문 실습 문제 풀기" class="w-full py-3 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="closeAddModal()" class="py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm active:scale-95 transition">취소</button>
+                    <button onclick="addTodo()" class="py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-200 active:scale-95 transition">추가하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400"></i>
+            <span id="toast-text">알림</span>
+        </div>
+
+    </div>
+
+    <script>
+        // ===========================
+        // 상태 및 로컬스토리지 키
+        // ===========================
+        const STORAGE_TODOS = 'ssm_todos_v1';
+        const STORAGE_LOGS = 'ssm_logs_v1';
+        const STORAGE_GOALS = 'ssm_goals_v1';
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        let todos = [];
+        let studyLogs = [];
+        let studyGoals = {}; // { 'YYYY-MM-DD': totalMinutes }
+        let currentTimerSubject = '수학';
+        let timerInterval = null;
+        let timerRunning = false;
+        let timerSeconds = 0;
+
+        // 탭별 동적 배너 정보
+        const bannerData = {
+            planner: {
+                title: '스터디 플래너 안내',
+                desc: '날짜를 선택해 오늘의 공부 계획을 세우고, 완료한 항목을 체크하세요. 모든 내용은 브라우저에 자동 저장됩니다.',
+                icon: 'calendar-check-2',
+                boxClass: 'bg-blue-50 border-blue-100',
+                iconBg: 'bg-blue-600',
+                titleClass: 'text-blue-900',
+                descClass: 'text-blue-800/90'
+            },
+            timer: {
+                title: '공부 타이머 안내',
+                desc: '과목 칩을 선택하고 타이머를 시작하세요. 공부가 끝나면 [공부 기록 저장]을 눌러 오늘의 누적 시간에 합산할 수 있습니다.',
+                icon: 'timer',
+                boxClass: 'bg-indigo-50 border-indigo-100',
+                iconBg: 'bg-indigo-600',
+                titleClass: 'text-indigo-900',
+                descClass: 'text-indigo-800/90'
+            },
+            ai: {
+                title: '문제 촬영·풀이 안내',
+                desc: '모르는 문제를 카메라로 촬영하거나 갤러리에서 업로드하세요. [AI 풀이 및 정답 보기]를 누르면 단계별 풀이가 나타납니다.',
+                icon: 'scan-search',
+                boxClass: 'bg-sky-50 border-sky-100',
+                iconBg: 'bg-sky-600',
+                titleClass: 'text-sky-900',
+                descClass: 'text-sky-800/90'
+            }
+        };
+
+        // 과목별 배지 스타일
+        const subjBadge = {
+            '국어': 'bg-rose-100 text-rose-700',
+            '영어': 'bg-amber-100 text-amber-700',
+            '수학': 'bg-indigo-100 text-indigo-700',
+            '과학': 'bg-emerald-100 text-emerald-700',
+            '사회': 'bg-purple-100 text-purple-700',
+            '기타': 'bg-slate-100 text-slate-700'
+        };
+
+        // ===========================
+        // 실시간 헤더 날짜/시각 업데이트
+        // ===========================
+        function updateHeaderDateTime() {
+            const now = new Date();
+            const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const dayName = days[now.getDay()];
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+
+            document.getElementById('header-today-date').textContent =
+                `${year}년 ${month}월 ${date}일 ${dayName} ${hours}:${minutes}`;
+        }
+
+        // ===========================
+        // 초기화
+        // ===========================
+        window.onload = function() {
+            // 실시간 날짜 및 시각 즉시 표시 + 매초 자동 업데이트
+            updateHeaderDateTime();
+            setInterval(updateHeaderDateTime, 1000);
+
+            // localStorage 불러오기 (예시 데이터 제거, 저장된 데이터가 없을 경우 빈 배열/객체로 시작)
+            try {
+                const savedTodos = localStorage.getItem(STORAGE_TODOS);
+                todos = savedTodos ? JSON.parse(savedTodos) : [];
+                const savedLogs = localStorage.getItem(STORAGE_LOGS);
+                studyLogs = savedLogs ? JSON.parse(savedLogs) : [];
+                const savedGoals = localStorage.getItem(STORAGE_GOALS);
+                studyGoals = savedGoals ? JSON.parse(savedGoals) : {};
+            } catch (e) {
+                todos = [];
+                studyLogs = [];
+                studyGoals = {};
+            }
+
+            document.getElementById('planner-date').value = todayStr;
+            renderPlanner();
+            renderStudyLogs();
+            renderWeeklyHistogram();
+            updateSummaryTable();
+            lucide.createIcons();
+        };
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_TODOS, JSON.stringify(todos));
+                localStorage.setItem(STORAGE_LOGS, JSON.stringify(studyLogs));
+                localStorage.setItem(STORAGE_GOALS, JSON.stringify(studyGoals));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2200);
+        }
+
+        function formatTime(sec) {
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        // ===========================
+        // 탭 전환 및 배너 업데이트
+        // ===========================
+        function switchTab(tab) {
+            ['planner', 'timer', 'ai'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                const row = document.getElementById(`row-${t}`);
+                const rowTitle = row.querySelector('td:first-child');
+                const rowIcon = row.querySelector('svg');
+
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    nav.className = 'py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-indigo-600 bg-indigo-50 font-bold active:scale-95 transition';
+                    row.className = 'cursor-pointer transition-colors bg-indigo-50/80 hover:bg-indigo-50 active:scale-[0.99]';
+                    rowTitle.classList.add('text-indigo-700');
+                    rowTitle.classList.remove('text-slate-800');
+                    if (rowIcon) rowIcon.classList.remove('text-slate-400');
+                } else {
+                    view.classList.add('hidden');
+                    nav.className = 'py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:bg-slate-50 font-medium active:scale-95 transition';
+                    row.className = 'cursor-pointer transition-colors hover:bg-indigo-50/50 active:scale-[0.99]';
+                    rowTitle.classList.remove('text-indigo-700');
+                    rowTitle.classList.add('text-slate-800');
+                    if (rowIcon) rowIcon.classList.add('text-slate-400');
+                }
+            });
+
+            // 동적 안내 배너 업데이트
+            const info = bannerData[tab];
+            const banner = document.getElementById('feature-banner');
+            const iconBox = document.getElementById('banner-icon-box');
+            const title = document.getElementById('banner-title');
+            const desc = document.getElementById('banner-desc');
+
+            banner.className = `${info.boxClass} border rounded-2xl p-3.5 flex items-start gap-3 transition-all`;
+            iconBox.className = `w-9 h-9 rounded-xl ${info.iconBg} text-white flex items-center justify-center shrink-0 shadow-sm`;
+            iconBox.innerHTML = `<i data-lucide="${info.icon}" class="w-5 h-5"></i>`;
+            title.className = `font-bold ${info.titleClass} mb-0.5`;
+            title.textContent = info.title;
+            desc.className = info.descClass;
+            desc.textContent = info.desc;
+
+            lucide.createIcons();
+        }
+
+        function updateSummaryTable() {
+            const selectedDate = document.getElementById('planner-date').value || todayStr;
+            const dateTodos = todos.filter(t => t.date === selectedDate);
+            const doneCount = dateTodos.filter(t => t.done).length;
+            document.getElementById('table-status-planner').textContent = `${doneCount} / ${dateTodos.length} 완료`;
+
+            const totalSaved = studyLogs.reduce((acc, log) => acc + log.duration, 0);
+            document.getElementById('table-status-timer').textContent = formatTime(totalSaved + timerSeconds);
+        }
+
+        // ===========================
+        // 기능 1: 스터디 플래너
+        // ===========================
+        function shiftDate(delta) {
+            const input = document.getElementById('planner-date');
+            const d = new Date(input.value || todayStr);
+            d.setDate(d.getDate() + delta);
+            input.value = d.toISOString().split('T')[0];
+            renderPlanner();
+        }
+
+        function goToday() {
+            document.getElementById('planner-date').value = todayStr;
+            renderPlanner();
+        }
+
+        function renderPlanner() {
+            const selectedDate = document.getElementById('planner-date').value || todayStr;
+            const list = document.getElementById('todo-list');
+            const filtered = todos.filter(t => t.date === selectedDate);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <li class="text-center py-8 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 text-xs">
+                        등록된 학습 일정이 없습니다.<br>위 [일정 추가 +] 버튼을 눌러 계획을 세워보세요!
+                    </li>`;
+                document.getElementById('planner-rate').textContent = '0% 달성';
+                document.getElementById('planner-bar').style.width = '0%';
+                updateSummaryTable();
+                return;
+            }
+
+            const doneCount = filtered.filter(t => t.done).length;
+            const rate = Math.round((doneCount / filtered.length) * 100);
+            document.getElementById('planner-rate').textContent = `${rate}% 달성`;
+            document.getElementById('planner-bar').style.width = `${rate}%`;
+
+            list.innerHTML = filtered.map(todo => {
+                const badge = subjBadge[todo.subject] || subjBadge['기타'];
+                return `
+                <li class="bg-white p-3.5 rounded-2xl border ${todo.done ? 'border-slate-100 bg-slate-50/70' : 'border-slate-200'} shadow-xs flex items-center gap-3">
+                    <button onclick="toggleTodo(${todo.id})" class="w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 active:scale-90 transition ${todo.done ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}">
+                        ${todo.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="toggleTodo(${todo.id})">
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md mb-1 ${badge}">${todo.subject}</span>
+                        <p class="text-sm font-medium break-words ${todo.done ? 'line-through text-slate-400' : 'text-slate-800'}">${todo.text}</p>
+                    </div>
+                    <button onclick="deleteTodo(${todo.id})" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 active:scale-95 transition shrink-0" aria-label="삭제">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </li>`;
+            }).join('');
+
+            renderDailyGoal();
+            updateSummaryTable();
+            lucide.createIcons();
+        }
+
+        function getRecordedSecondsByDate(dateStr) {
+            return studyLogs
+                .filter(log => (log.date || todayStr) === dateStr)
+                .reduce((acc, log) => acc + log.duration, 0);
+        }
+
+        function formatMinutesLabel(minutes) {
+            if (minutes <= 0) return '0분';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+            if (h > 0) return `${h}시간`;
+            return `${m}분`;
+        }
+
+        function saveDailyGoal() {
+            const selectedDate = document.getElementById('planner-date').value || todayStr;
+            const hours = Math.max(0, parseInt(document.getElementById('goal-hours').value, 10) || 0);
+            const minutes = Math.max(0, parseInt(document.getElementById('goal-minutes').value, 10) || 0);
+            const totalMinutes = (hours * 60) + minutes;
+
+            if (totalMinutes <= 0) {
+                showToast('목표 공부 시간을 1분 이상 입력해 주세요.');
+                return;
+            }
+
+            studyGoals[selectedDate] = totalMinutes;
+            saveStorage();
+            renderDailyGoal();
+            showToast('목표 공부 시간이 저장되었습니다!');
+        }
+
+        function renderDailyGoal() {
+            const selectedDate = document.getElementById('planner-date').value || todayStr;
+            const targetMinutes = studyGoals[selectedDate] || 0;
+            const recordedSeconds = getRecordedSecondsByDate(selectedDate);
+            const recordedMinutes = Math.floor(recordedSeconds / 60);
+
+            document.getElementById('goal-hours').value = targetMinutes > 0 ? Math.floor(targetMinutes / 60) : '';
+            document.getElementById('goal-minutes').value = targetMinutes > 0 ? (targetMinutes % 60) : '';
+
+            let percent = 0;
+            if (targetMinutes > 0) {
+                percent = Math.min(100, Math.round((recordedMinutes / targetMinutes) * 100));
+            }
+
+            document.getElementById('goal-percent-badge').textContent = `${percent}% 달성`;
+            document.getElementById('goal-progress-bar').style.width = `${percent}%`;
+            document.getElementById('goal-recorded-text').textContent = `기록: ${formatMinutesLabel(recordedMinutes)}`;
+            document.getElementById('goal-target-text').textContent = targetMinutes > 0
+                ? `목표: ${formatMinutesLabel(targetMinutes)}`
+                : '목표: 미설정';
+        }
+
+        function toggleTodo(id) {
+            const item = todos.find(t => t.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveStorage();
+                renderPlanner();
+            }
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveStorage();
+            renderPlanner();
+            showToast('일정이 삭제되었습니다.');
+        }
+
+        function openAddModal() {
+            document.getElementById('add-todo-modal').classList.remove('hidden');
+            document.getElementById('modal-todo-text').focus();
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-todo-modal').classList.add('hidden');
+            document.getElementById('modal-todo-text').value = '';
+        }
+
+        function addTodo() {
+            const text = document.getElementById('modal-todo-text').value.trim();
+            if (!text) {
+                showToast('할 일 내용을 입력해 주세요.');
+                return;
+            }
+            const subject = document.getElementById('modal-subject').value;
+            const date = document.getElementById('planner-date').value || todayStr;
+            todos.unshift({ id: Date.now(), date, subject, text, done: false });
+            saveStorage();
+            closeAddModal();
+            renderPlanner();
+            showToast('새 일정이 추가되었습니다!');
+        }
+
+        document.getElementById('modal-todo-text').addEventListener('keypress', e => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // ===========================
+        // 기능 2: 공부 타이머
+        // ===========================
+        function selectTimerSubject(subj) {
+            currentTimerSubject = subj;
+            document.getElementById('selected-subject-label').textContent = `${subj} 선택됨`;
+            document.querySelectorAll('.chip-btn').forEach(btn => {
+                if (btn.dataset.subj === subj) {
+                    btn.className = 'chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 active:scale-95 transition';
+                } else {
+                    btn.className = 'chip-btn py-2.5 px-4 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 active:scale-95 transition';
+                }
+            });
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-start');
+            const stateText = document.getElementById('timer-state-text');
+
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.className = 'py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>계속</span>';
+                stateText.textContent = '일시정지됨';
+                stateText.className = 'text-xs font-semibold text-amber-400 mt-2';
+            } else {
+                timerRunning = true;
+                btn.className = 'py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-200 active:scale-95 transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>일시정지</span>';
+                stateText.textContent = `${currentTimerSubject} 집중 측정 중...`;
+                stateText.className = 'text-xs font-semibold text-emerald-400 mt-2';
+
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+                    updateSummaryTable();
+                }, 1000);
+            }
+            lucide.createIcons();
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = 0;
+            document.getElementById('timer-display').textContent = '00:00:00';
+            const btn = document.getElementById('btn-timer-start');
+            btn.className = 'py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 active:scale-95 transition flex items-center justify-center gap-2';
+            btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>시작</span>';
+            const stateText = document.getElementById('timer-state-text');
+            stateText.textContent = '타이머가 초기화되었습니다';
+            stateText.className = 'text-xs font-semibold text-slate-400 mt-2';
+            updateSummaryTable();
+            lucide.createIcons();
+        }
+
+        function saveStudyRecord() {
+            if (timerSeconds === 0) {
+                showToast('먼저 타이머로 공부 시간을 측정해 주세요.');
+                return;
+            }
+            const now = new Date();
+            const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            studyLogs.unshift({
+                id: Date.now(),
+                date: todayStr,
+                subject: currentTimerSubject,
+                duration: timerSeconds,
+                time: timeLabel
+            });
+            saveStorage();
+            resetTimer();
+            renderStudyLogs();
+            renderWeeklyHistogram();
+            renderDailyGoal();
+            updateSummaryTable();
+            showToast(`${currentTimerSubject} 공부 기록이 저장되었습니다!`);
+        }
+
+        function renderStudyLogs() {
+            const list = document.getElementById('study-log-list');
+            const totalSeconds = studyLogs.reduce((acc, log) => acc + log.duration, 0);
+            document.getElementById('timer-total-badge').textContent = `누적 ${formatTime(totalSeconds)}`;
+
+            if (studyLogs.length === 0) {
+                list.innerHTML = `
+                    <li class="text-center text-xs text-slate-400 py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                        아직 저장된 기록이 없습니다.<br>공부 후 [공부 기록 저장]을 눌러보세요!
+                    </li>`;
+                return;
+            }
+
+            list.innerHTML = studyLogs.map(log => {
+                const badge = subjBadge[log.subject] || subjBadge['기타'];
+                return `
+                <li class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${badge}">${log.subject}</span>
+                        <span class="text-[11px] text-slate-400 font-medium">${log.time} 저장</span>
+                    </div>
+                    <span class="text-sm font-black text-slate-700 tabular-nums">${formatTime(log.duration)}</span>
+                </li>`;
+            }).join('');
+        }
+
+        function renderWeeklyHistogram() {
+            const container = document.getElementById('weekly-histogram');
+            if (!container) return;
+
+            const daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+            const weekData = [];
+            let maxMinutes = 0;
+            let weeklyTotalMinutes = 0;
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${y}-${m}-${day}`;
+                const sec = getRecordedSecondsByDate(dateStr);
+                const min = Math.floor(sec / 60);
+
+                if (min > maxMinutes) maxMinutes = min;
+                weeklyTotalMinutes += min;
+
+                weekData.push({
+                    dateStr,
+                    dayLabel: daysKo[d.getDay()],
+                    dateLabel: `${d.getMonth() + 1}/${d.getDate()}`,
+                    minutes: min,
+                    isToday: dateStr === todayStr
+                });
+            }
+
+            document.getElementById('weekly-total-badge').textContent = `7일 총 ${formatMinutesLabel(weeklyTotalMinutes)}`;
+
+            const scaleMax = Math.max(maxMinutes, 10);
+            container.innerHTML = weekData.map(item => {
+                const heightPct = item.minutes > 0 ? Math.max(12, Math.round((item.minutes / scaleMax) * 100)) : 4;
+                const barColor = item.isToday
+                    ? 'bg-gradient-to-t from-indigo-600 to-blue-500 shadow-sm'
+                    : (item.minutes > 0 ? 'bg-indigo-200' : 'bg-slate-100');
+                const textColor = item.isToday ? 'text-indigo-700 font-black' : 'text-slate-500 font-semibold';
+                const valLabel = item.minutes >= 60
+                    ? `${Math.floor(item.minutes / 60)}h${item.minutes % 60 > 0 ? item.minutes % 60 : ''}`
+                    : `${item.minutes}분`;
+
+                return `
+                <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0">
+                    <span class="text-[10px] font-bold ${item.isToday ? 'text-indigo-600' : 'text-slate-400'} tabular-nums whitespace-nowrap">${valLabel}</span>
+                    <div class="w-full max-w-[28px] h-20 flex items-end justify-center">
+                        <div class="w-full rounded-t-lg transition-all duration-500 ${barColor}" style="height: ${heightPct}%;"></div>
+                    </div>
+                    <div class="text-center leading-tight pt-0.5">
+                        <div class="text-[11px] ${textColor}">${item.dayLabel}</div>
+                        <div class="text-[9px] text-slate-400 tabular-nums">${item.dateLabel}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ===========================
+        // 기능 3: 문제 촬영/업로드 풀이
+        // ===========================
+        function onProblemFileChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                showProblemPreview(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showProblemPreview(src) {
+            document.getElementById('ai-preview-img').src = src;
+            document.getElementById('ai-guide-box').classList.add('hidden');
+            document.getElementById('ai-preview-box').classList.remove('hidden');
+            document.getElementById('ai-result-box').classList.add('hidden');
+            document.getElementById('ai-loading-box').classList.add('hidden');
+
+            const badge = document.getElementById('table-status-ai');
+            badge.textContent = '준비 완료';
+            badge.className = 'inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700';
+        }
+
+        function analyzeProblem() {
+            document.getElementById('ai-loading-box').classList.remove('hidden');
+            document.getElementById('ai-result-box').classList.add('hidden');
+
+            const badge = document.getElementById('table-status-ai');
+            badge.textContent = '분석 중...';
+            badge.className = 'inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700';
+
+            setTimeout(() => {
+                document.getElementById('ai-loading-box').classList.add('hidden');
+                document.getElementById('ai-result-box').classList.remove('hidden');
+
+                badge.textContent = '풀이 완료';
+                badge.className = 'inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+
+                const ans = document.getElementById('ai-answer');
+                const steps = document.getElementById('ai-steps');
+
+                ans.textContent = '③번 (분석 시뮬레이션 결과)';
+                steps.innerHTML = `
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100"><strong class="text-indigo-600">1단계 (문제 인식):</strong> 업로드하신 이미지의 핵심 조건과 구하고자 하는 값을 파악했습니다.</div>
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100"><strong class="text-indigo-600">2단계 (개념 적용):</strong> 해당 단원의 기본 공식 및 원리를 대입하여 풀이 과정을 구성합니다.</div>
+                    <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100"><strong class="text-indigo-600">3단계 (정답 확인):</strong> 도출된 결과를 검산한 결과 <strong>③번</strong>이(가) 정답입니다. (※ 실제 AI API 연동 시 업로드된 문제의 정확한 풀이가 표시됩니다.)</div>`;
+
+                showToast('AI 풀이가 생성되었습니다!');
+            }, 1300);
+        }
+
+        function clearAI() {
+            document.getElementById('problem-file-input').value = '';
+            document.getElementById('ai-guide-box').classList.remove('hidden');
+            document.getElementById('ai-preview-box').classList.add('hidden');
+            document.getElementById('ai-loading-box').classList.add('hidden');
+            document.getElementById('ai-result-box').classList.add('hidden');
+            const badge = document.getElementById('table-status-ai');
+            badge.textContent = '업로드 가능';
+            badge.className = 'inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700';
+        }
+    </script>
+</body>
+</html>
